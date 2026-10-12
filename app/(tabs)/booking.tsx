@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { db } from '../firebase';
+import { doc, getDoc } from 'firebase/firestore';
 import {
   StyleSheet,
   Text,
@@ -8,14 +10,9 @@ import {
   Alert,
   Platform,
   TextInput,
+  ActivityIndicator,
 } from 'react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
-
-const SERVICES = [
-  { id: '1', name: 'Haircut', price: 25 },
-  { id: '2', name: 'Beard Trim', price: 10 },
-  { id: '3', name: 'Hair Color', price: 50 },
-];
 
 const TIME_SLOTS = [
   '09:00 AM',
@@ -32,15 +29,52 @@ type Service = {
 };
 
 export default function HomeScreen() {
-  // Store multiple selected services in an array
+  //State for services
+  const [services, setServices] = useState<Service[]>([]);
+  const [loading, setLoading] = useState(true); // Add loading state
+
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [date, setDate] = useState<Date>(new Date());
   const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
   const [selectedTime, setSelectedTime] = useState<string>('');
-
-  // User Details State
   const [name, setName] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
+
+  // Load services when screen opens
+  useEffect(() => {
+    loadServices();
+  }, []);
+
+  const loadServices = async () => {
+    setLoading(true);
+    try {
+      const docRef = doc(db, 'adminConfig', 'services');
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        const servicesArray = Object.keys(data).map(name => ({
+          id: name,
+          name: name,
+          price: data[name].price || 0
+        }));
+        setServices(servicesArray);
+      } else {
+        setServices([
+          { id: '1', name: 'Haircut', price: 25 },
+          { id: '2', name: 'Beard Trim', price: 10 },
+        ]);
+      }
+    } catch (error) {
+      console.error('Error loading services:', error);
+      setServices([
+        { id: '1', name: 'Haircut', price: 25 },
+        { id: '2', name: 'Beard Trim', price: 10 },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const toggleServiceSelection = (service: Service) => {
     setSelectedServices((prevServices) => {
@@ -61,13 +95,11 @@ export default function HomeScreen() {
   };
 
   const handleBooking = () => {
-    // Basic validation
     if (!name.trim()) {
       Alert.alert('Missing Info', 'Please enter your full name.');
       return;
     }
 
-    // Basic phone validation (at least 8-15 digits/symbols)
     const phoneRegex = /^[0-9\-\+\s]{8,15}$/;
     if (!phoneRegex.test(phone.trim())) {
       Alert.alert('Invalid Phone', 'Please enter a valid phone number.');
@@ -89,6 +121,16 @@ export default function HomeScreen() {
       )}\nDate: ${date.toDateString()}\nTime: ${selectedTime}`
     );
   };
+
+  // Show loading while fetching services
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#007AFF" />
+        <Text style={styles.loadingText}>Loading services...</Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -113,40 +155,44 @@ export default function HomeScreen() {
         />
       </View>
 
-      {/* 2. Service Selection */}
+      {/* 2. Service Selection - USING services FROM FIRESTORE */}
       <Text style={styles.sectionTitle}>2. Select Services</Text>
       <View style={styles.listContainer}>
-        {SERVICES.map((item) => {
-          const isSelected = selectedServices.some((s) => s.id === item.id);
+        {services.length === 0 ? (
+          <Text style={styles.emptyText}>No services available</Text>
+        ) : (
+          services.map((item) => {
+            const isSelected = selectedServices.some((s) => s.id === item.id);
 
-          return (
-            <TouchableOpacity
-              key={item.id}
-              style={[
-                styles.card,
-                isSelected && styles.selectedCard,
-              ]}
-              onPress={() => toggleServiceSelection(item)}
-            >
-              <Text
+            return (
+              <TouchableOpacity
+                key={item.id}
                 style={[
-                  styles.cardText,
-                  isSelected && styles.selectedCardText,
+                  styles.card,
+                  isSelected && styles.selectedCard,
                 ]}
+                onPress={() => toggleServiceSelection(item)}
               >
-                {item.name}
-              </Text>
-              <Text
-                style={[
-                  styles.cardPrice,
-                  isSelected && styles.selectedCardText,
-                ]}
-              >
-                ${item.price.toFixed(2)}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+                <Text
+                  style={[
+                    styles.cardText,
+                    isSelected && styles.selectedCardText,
+                  ]}
+                >
+                  {item.name}
+                </Text>
+                <Text
+                  style={[
+                    styles.cardPrice,
+                    isSelected && styles.selectedCardText,
+                  ]}
+                >
+                  ${item.price.toFixed(2)}
+                </Text>
+              </TouchableOpacity>
+            );
+          })
+        )}
       </View>
 
       {/* 3. Date Selection */}
@@ -207,6 +253,17 @@ const styles = StyleSheet.create({
     paddingTop: 60,
     backgroundColor: '#f8f9fa',
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#f8f9fa',
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 16,
+    color: '#666',
+  },
   title: {
     fontSize: 26,
     fontWeight: 'bold',
@@ -235,6 +292,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   card: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     padding: 16,
     backgroundColor: '#fff',
     borderRadius: 10,
@@ -293,6 +353,12 @@ const styles = StyleSheet.create({
   selectedTimeChipText: {
     color: '#fff',
     fontWeight: 'bold',
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#666',
+    fontSize: 16,
+    paddingVertical: 20,
   },
   bookButton: {
     marginTop: 30,
