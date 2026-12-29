@@ -1,50 +1,44 @@
-# Welcome to your Expo app 👋
+TellTheBarber
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile appointment booking system for a single barber shop, with a customer app and an owner app for iOS and Android.
 
-## Get started
+Features Customers
 
-1. Install dependencies
+• Sign in with a phone number and SMS code • Select multiple services and see the total price update • Pick a date and an available time slot • View upcoming and past appointments • Cancel or reschedule appointments
 
-   ```bash
-   npm install
-   ```
+Owner
 
-2. Start the app
+• Add, edit and remove services (name, price, duration) • Set working hours and closed days
 
-   ```bash
-   npx expo start
-   ```
+Bookings use Firestore transactions to prevent double booking.
 
-In the output, you'll find options to open the app in a
+Tech stack
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+• Expo and React Native • TypeScript • Firebase Authentication, Cloud Firestore and Cloud Functions • Jest • EAS Build
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Getting started
 
-## Get a fresh project
+Requirements
 
-When you're ready, run:
+• Node.js (LTS) and npm • A Firebase project with phone authentication and Firestore enabled • Firebase CLI • An iOS or Android device or emulator
 
-```bash
-npm run reset-project
-```
+Setup
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Clone the repository and open the project folder.
+Install dependencies with npm install.
+Add your Firebase configuration to the app.
+Deploy the security rules and functions with firebase deploy --only firestore:rules,functions.
+Start the app with npx expo start.
+Phone authentication may need a development build instead of Expo Go, depending on the Firebase library used.
 
-## Learn more
+Testing
 
-To learn more about developing your project with Expo, look at the following resources:
+Run the unit tests with npm test. They cover the scheduling logic.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Out of scope
 
-## Join the community
+Online payments, push notifications, reviews and multiple barber shops.
 
-Join our community of developers creating universal apps.
+Team
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+• Ahmad Albatran (20243692): backend, database, authentication, booking logic and security • Oways Belbaisi (20243700): customer and owner interfaces and navigation
