@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+lib/
+coverage/
+*.log
+.env
+.env.local
+.env.*.local
+google-services.json
+GoogleService-Info.plist
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.DS_Store

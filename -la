@@ -1,0 +1,162 @@
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 667698d..cbd4672 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -1 +1,155 @@[m
+[31m-# TellTheBarber[m
+\ No newline at end of file[m
+[32m+[m[32m# TellTheBarber[m
+[32m+[m
+[32m+[m[32mOwner app and shared Firebase backend for the TellTheBarber barber-shop appointment system. The customer app is not part of this repository yet; the shared schema and rules are designed so it can be added against the same Firebase project later.[m
+[32m+[m
+[32m+[m[32m## Stack[m
+[32m+[m
+[32m+[m[32m- Expo SDK 58, React Native, React 19, Expo Router[m
+[32m+[m[32m- TypeScript across the app, shared schema, and Cloud Functions[m
+[32m+[m[32m- Cloud Firestore with a no-login owner console[m
+[32m+[m[32m- Firebase Cloud Functions (Node.js) for future availability generation[m
+[32m+[m[32m- Jest configured in `frontend/shared`[m
+[32m+[m[32m- EAS Build configuration in `frontend/apps/owner/eas.json`[m
+[32m+[m
+[32m+[m[32m## Structure[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mfrontend/[m
+[32m+[m[32m├── apps/owner/[m
+[32m+[m[32m│   ├── app/              Expo Router routes and screens[m
+[32m+[m[32m│   ├── components/       Reusable presentation components[m
+[32m+[m[32m│   ├── constants/        Theme, status labels, schedule defaults[m
+[32m+[m[32m│   ├── hooks/            Firestore realtime hooks[m
+[32m+[m[32m│   ├── services/         Firebase client and Firestore data access[m
+[32m+[m[32m│   ├── types/            App-level type re-exports[m
+[32m+[m[32m│   ├── utils/            Date, time, price, and error helpers[m
+[32m+[m[32m│   ├── assets/[m
+[32m+[m[32m│   └── package.json[m
+[32m+[m[32m├── shared/[m
+[32m+[m[32m│   ├── src/types/        Shared Firestore document types and collections[m
+[32m+[m[32m│   ├── src/firebase/     Shared Firebase client initialization[m
+[32m+[m[32m│   └── src/scheduling/   Reserved for slot-calculation logic[m
+[32m+[m[32m├── android/              Native Android project[m
+[32m+[m[32m├── app.json              Native app config[m
+[32m+[m[32m└── tsconfig.base.json    Shared TypeScript base config[m
+[32m+[m
+[32m+[m[32mbackend/[m
+[32m+[m[32m├── firebase/[m
+[32m+[m[32m│   ├── firestore.rules[m
+[32m+[m[32m│   └── firestore.indexes.json[m
+[32m+[m[32m├── functions/            Cloud Functions package[m
+[32m+[m[32m├── scripts/              Emulator seed scripts[m
+[32m+[m[32m├── firebase.json[m
+[32m+[m[32m└── .firebaserc[m
+[32m+[m
+[32m+[m[32mdocs/                     Setup and security notes[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mScreens live in `frontend/apps/owner/app` because Expo Router uses file-based routing. A separate `screens/` folder is not needed and would duplicate the router structure.[m
+[32m+[m
+[32m+[m[32m## First-time setup[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mnpm install[m
+[32m+[m[32mcp frontend/apps/owner/.env.example frontend/apps/owner/.env[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mThe included `frontend/apps/owner/.env.example` defaults to the local Firebase Emulator Suite. Copying it to `frontend/apps/owner/.env` creates the local configuration; that file is ignored by git.[m
+[32m+[m
+[32m+[m[32mFor a real Firebase project, set `EXPO_PUBLIC_USE_FIREBASE_EMULATORS=false` and fill the `EXPO_PUBLIC_FIREBASE_*` values from the Firebase web app configuration. Replace `demo-tellthebarber` in `backend/.firebaserc` with the real Firebase project ID before deploying.[m
+[32m+[m
+[32m+[m[32m## Local Firebase emulators[m
+[32m+[m
+[32m+[m[32mStart the Auth and Firestore emulators in one terminal:[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mnpm run emulators:owner[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mSeed sample services, working hours, a closed day, and demo appointments:[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mnpm run seed:emulator[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mThen start the web app in another terminal:[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mnpm run web:owner[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mOpen `http://localhost:8081`. The owner console opens directly without a login screen.[m
+[32m+[m
+[32m+[m[32mThe Emulator UI is available at `http://localhost:5000`. Auth runs on port `9099` and Firestore on `8082`; Firestore uses `8082` because Expo Web uses `8081`. Restart the Expo dev server after changing `.env`. Emulator data is reset when the emulators stop, so rerun `npm run seed:emulator` after restarting them.[m
+[32m+[m
+[32m+[m[32m## Run the owner app[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mnpm run start:owner      # Expo dev server[m
+[32m+[m[32mnpm run android:owner    # Android emulator/device[m
+[32m+[m[32mnpm run ios:owner        # iOS simulator (macOS)[m
+[32m+[m[32mnpm run web:owner        # Browser preview[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mQuality checks:[m
+[32m+[m
+[32m+[m[32m```bash[m
+[32m+[m[32mnpm run typecheck[m
+[32m+[m[32mnpm run lint[m
+[32m+[m[32mnpm test[m
+[32m+[m[32mnpm run functions:build[m
+[32m+[m[32mnpm run emulators[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mExpo SDK 58 requires Node.js 22.13 or newer.[m
+[32m+[m
+[32m+[m[32m## Firestore data model[m
+[32m+[m
+[32m+[m[32m| Collection | Document ID | Purpose |[m
+[32m+[m[32m| --- | --- | --- |[m
+[32m+[m[32m| `users` | Customer ID | Customer profile for the future customer app |[m
+[32m+[m[32m| `services` | Auto ID | Name, description, price, duration, active flag |[m
+[32m+[m[32m| `appointments` | Auto ID | Customer reference, services, totals, date/time, status |[m
+[32m+[m[32m| `workingHours` | `main` | Weekly schedule, slot interval, buffer, booking window |[m
+[32m+[m[32m| `closedDays` | `YYYY-MM-DD` | Specific closed dates and reasons |[m
+[32m+[m[32m| `availability` | `YYYY-MM-DD` | Reserved for generated customer-facing availability |[m
+[32m+[m
+[32m+[m[32mAppointment statuses: `pending`, `confirmed`, `cancelled`, `completed`.[m
+[32m+[m
+[32m+[m[32mShared TypeScript interfaces are in `frontend/shared/src/types/index.ts`.[m
+[32m+[m
+[32m+[m[32m## Access model[m
+[32m+[m
+[32m+[m[32mThe owner console has no sign-in screen and does not use Firebase Authentication. Only the display name is configurable:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mEXPO_PUBLIC_OWNER_DISPLAY_NAME=Shop Owner[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mFirestore rules are intentionally open in this version so the owner console can read and write without a user session. This means anyone who can reach the site can modify shop data. Treat this as a temporary local/demo configuration and add authentication or another access-control layer before exposing it publicly.[m
+[32m+[m
+[32m+[m[32m## Firebase setup still required[m
+[32m+[m
+[32m+[m[32mSee `docs/firebase-setup.md` and `docs/security-notes.md` for the deployment checklist, emulator usage, and rules that still need testing.[m
+[32m+[m
+[32m+[m[32m## Implemented vs prepared[m
+[32m+[m
+[32m+[m[32mImplemented:[m
+[32m+[m
+[32m+[m[32m- No-login owner console with direct dashboard access[m
+[32m+[m[32m- Dashboard with today, pending, upcoming, and revenue summaries[m
+[32m+[m[32m- Appointment list, filters, detail view, and confirm/cancel/complete actions[m
+[32m+[m[32m- Service create, edit, delete, and activate/deactivate[m
+[32m+[m[32m- Weekly working hours and booking settings editing[m
+[32m+[m[32m- Closed-day add and remove[m
+[32m+[m[32m- Realtime Firestore hooks with loading, empty, and error states[m
+[32m+[m[32m- Shared schema, Firestore rules, indexes, and emulator config[m
+[32m+[m
+[32m+[m[32mPrepared for later:[m
+[32m+[m
+[32m+[m[32m- Customer app screens[m
+[32m+[m[32m- Customer booking writes and availability generation[m
+[32m+[m[32m- Break-period editing UI (breaks are stored in the schema)[m
+[32m+[m[32m- Push notifications, payments, and multi-shop support (out of scope)[m
+[32m+[m[32m- Automated Firestore rules tests[m
+[32m+[m[32m- Authentication and access control for public deployments[m

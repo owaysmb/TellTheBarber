@@ -1,0 +1,40 @@
+{
+  "name": "tellthebarber",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend/apps/owner",
+    "frontend/shared",
+    "backend",
+    "backend/functions"
+  ],
+  "scripts": {
+    "start:owner": "npm run start -w @tellthebarber/owner",
+    "android:owner": "npm run android -w @tellthebarber/owner",
+    "ios:owner": "npm run ios -w @tellthebarber/owner",
+    "web:owner": "npm run web -w @tellthebarber/owner",
+    "typecheck": "npm run typecheck -w @tellthebarber/shared && npm run typecheck -w @tellthebarber/owner && npm run typecheck -w @tellthebarber/functions",
+    "test": "npm run test -w @tellthebarber/shared",
+    "lint": "eslint .",
+    "functions:build": "npm run build -w @tellthebarber/functions",
+    "emulators": "npm run emulators -w @tellthebarber/backend",
+    "emulators:owner": "npm run emulators:owner -w @tellthebarber/backend",
+    "seed:emulator": "npm run seed:emulator -w @tellthebarber/backend"
+  },
+  "devDependencies": {
+    "eslint": "^9.18.0",
+    "eslint-config-expo": "^58.0.4",
+    "firebase-tools": "^15.37.0",
+    "pretty-format": "^29.7.0",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "expo": "~58.1.0",
+    "firebase": "^13.4.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1"
+  }
+}

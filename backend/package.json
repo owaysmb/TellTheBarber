@@ -1,0 +1,10 @@
+{
+  "name": "@tellthebarber/backend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "emulators": "firebase emulators:start",
+    "emulators:owner": "firebase emulators:start --only auth,firestore",
+    "seed:emulator": "node scripts/seed-emulator.mjs"
+  }
+}
